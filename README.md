@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Transcribers Interface](media/tmp/voice&videotoscript.png)
+![Transcribers Interface](./voice&videotoscript.png)
 
 **Transform your audio and video files into accurate text transcriptions with cutting-edge AI technology**
 
