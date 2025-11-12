@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Audio/Video Transcriber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      background: #f7fbff;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 🌈 Gradient Background (converted from your JSX snippet) */
+    .bg-wrapper {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: -10;
+      overflow: hidden;
+    }
+
+    .bg1 { position: absolute; inset: 0; background: linear-gradient(to bottom, #f7fbff, #eef4ff, #e7f0ff); }
+    .bg2 { position: absolute; top: -12%; left: -8%; width: 140%; height: 140%; background: conic-gradient(at 50% 38%, rgba(255,173,199,0.30), rgba(255,184,133,0.28), rgba(255,240,163,0.26), rgba(173,205,255,0.30), rgba(255,173,199,0.30)); filter: blur(40px); animation: spin 80s linear infinite; }
+    .bg3 { position: absolute; left: 50%; top: 4rem; transform: translateX(-50%); width: 700px; height: 840px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,182,193,0.56), transparent 65%); filter: blur(48px); }
+    .bg4 { position: absolute; right: -200px; top: 7rem; width: 760px; height: 820px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,190,140,0.48), transparent 66%); filter: blur(48px); }
+    .bg5 { position: absolute; left: 1.5rem; top: -12rem; width: 560px; height: 600px; border-radius: 50%; background: radial-gradient(circle at center, rgba(255,245,170,0.46), transparent 64%); filter: blur(48px); }
+    .bg6 { position: absolute; left: -14rem; bottom: -220px; width: 720px; height: 740px; border-radius: 50%; background: radial-gradient(circle at center, rgba(167,199,255,0.46), transparent 64%); filter: blur(48px); }
+    .bg7 { position: absolute; left: 33%; top: 33%; width: 600px; height: 620px; border-radius: 50%; background: radial-gradient(circle at center, rgba(211,191,255,0.28), transparent 64%); filter: blur(48px); }
+    .bg8 { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,255,255,0), rgba(255,255,255,0.22) 58%, rgba(255,255,255,0.55)); }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Container styling */
+    .container {
+      background: rgba(255, 255, 255, 0.85);
+      margin-top: 28px;
+      padding: 18px 18px 14px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      width: 800px;
+      max-width: 96%;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .cloud-icon {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      color: #5a67d8;
+      background: rgba(90,103,216,0.1);
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .result-card {
+      background: rgba(255, 255, 255, 0.85);
+      margin: 15px auto 0;
+      padding: 14px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      width: 800px;
+      max-width: 96%;
+      text-align: left;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      color: #111827;
+      margin-bottom: 6px;
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+    }
+    .subtitle { margin: 0 auto 12px; color: #4a5568; font-size: 13px; max-width: 400px; }
+
+    .upload-box {
+      border: 2px dashed #8b5cf6;
+      border-radius: 10px;
+      padding: 18px 14px;
+      cursor: pointer;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.2s;
+      margin: 0 auto 10px;
+      background: rgba(139,92,246,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 100px;
+      width: 94%;
+      text-align: center;
+      color: #1f2937;
+      user-select: none;
+    }
+    .upload-box:hover { background: rgba(139,92,246,0.1); border-color: #6d28d9; }
+    .upload-box:focus-within { outline: none; border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.15); }
+    .upload-box.dragover { background: rgba(139,92,246,0.12); border-color: #6d28d9; box-shadow: 0 0 0 4px rgba(109,40,217,0.12) inset; }
+
+    input[type="file"] { display: none; }
+
+    .btn { display: none; }
+
+    .file-icon { font-size: 24px; color: #5a67d8; margin-bottom: 0; }
+    .upload-title { font-size: 16px; color: #1f2937; }
+
+    .formats { margin: 6px 0 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .chip { background: #eef2ff; color: #4c51bf; border-radius: 999px; padding: 3px 8px; font-weight: 600; font-size: 10px; border: 1px solid rgba(76,81,191,0.15); }
+
+    .loader { display: none; margin: 12px auto; }
+    .loader div { width: 10px; height: 10px; margin: 2px; background: #5a67d8; border-radius: 50%; display: inline-block; animation: bounce 1.2s infinite ease-in-out; }
+    .loader div:nth-child(2) { animation-delay: -0.2s; }
+    .loader div:nth-child(3) { animation-delay: -0.4s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+    .result { margin-top: 16px; text-align: left; display: none; }
+    .result h2 { margin-bottom: 6px; color: #333; font-size: 18px; }
+    .result pre { background: #f4f6fb; padding: 10px; border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; line-height: 1.5; color: #444; font-size: 13px; width: 100%; box-sizing: border-box; }
+    .result .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .download-btn {
+      appearance: none;
+      border: 1px solid rgba(76,81,191,0.25);
+      background: #eef2ff;
+      color: #4c51bf;
+      font-weight: 600;
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .download-btn:hover { background: #e2e7ff; }
+    .download-btn.success {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: rgba(16,185,129,0.4);
+    }
+    .download-btn.success:hover { background: #bcf0da; }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="bg-wrapper">
+    <div class="bg1"></div>
+    <div class="bg2"></div>
+    <div class="bg3"></div>
+    <div class="bg4"></div>
+    <div class="bg5"></div>
+    <div class="bg6"></div>
+    <div class="bg7"></div>
+    <div class="bg8"></div>
+  </div>
+
+  <div class="container">
+    <form style="display:none" method="post">{% csrf_token %}</form>
+    <h1>Transcription that fits your workflow</h1>
+<br>
+    <label for="file-upload" class="upload-box" id="dropZone">
+      <div class="file-icon">🎬</div>
+      <div class="upload-title"><strong>Choose Video/Audio File</strong></div>
+    </label>
+    <input type="file" id="file-upload" accept="audio/*,video/*" />
+    <br>
+    <div class="formats">
+      <span class="chip">MP4</span>
+      <span class="chip">AVI</span>
+      <span class="chip">MOV</span>
+      <span class="chip">MP3</span>
+      <span class="chip">WAV</span>
+    </div>
+
+    
+    <div class="loader" id="loader">
+      <div></div><div></div><div></div>
+    </div>
+
+  </div>
+
+  <div class="result-card" id="resultCard" style="display: none;">
+    <div class="result" id="result" style="display: block;">
+      <div class="header">
+        <h2>📝 Transcription Result</h2>
+        <div>
+          <button type="button" id="copyBtn" class="download-btn" style="margin-right:6px;">Copy</button>
+          <button type="button" id="downloadBtn" class="download-btn">Download</button>
+        </div>
+      </div>
+      <pre id="transcription"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Transcript copied</div>
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    }
+
+    const fileInput = document.getElementById("file-upload");
+    const dropZone = document.getElementById("dropZone");
+    const loader = document.getElementById("loader");
+    const resultBox = document.getElementById("result");
+    const resultCard = document.getElementById("resultCard");
+    const transcriptionEl = document.getElementById("transcription");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const toast = document.getElementById("toast");
+    let lastUploadedFilename = "transcript";
+
+    async function uploadAndTranscribe(file) {
+      if (!file) return;
+      lastUploadedFilename = (file && file.name) ? file.name.replace(/\.[^/.]+$/, "") : "transcript";
+      loader.style.display = "block";
+      resultBox.style.display = "none";
+      resultCard.style.display = "none";
+      transcriptionEl.textContent = "";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const csrftoken = getCookie('csrftoken');
+        const response = await fetch("/api/transcription/upload/", {
+          method: "POST",
+          headers: csrftoken ? { 'X-CSRFToken': csrftoken } : undefined,
+          body: formData,
+          credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to transcribe file.");
+        }
+
+        const data = await response.json();
+        loader.style.display = "none";
+        resultBox.style.display = "block";
+        resultCard.style.display = "block";
+        transcriptionEl.textContent = data.transcript || "No transcription found.";
+      } catch (err) {
+        loader.style.display = "none";
+        alert("Error: " + err.message);
+      }
+    }
+
+    fileInput.addEventListener('change', () => uploadAndTranscribe(fileInput.files[0]));
+
+    ;['dragenter','dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('dragover'); });
+    });
+    ;['dragleave','dragend','drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('dragover'); });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) {
+        uploadAndTranscribe(files[0]);
+      }
+    });
+
+    function downloadTranscriptAsTxt() {
+      const text = transcriptionEl.textContent.trim();
+      if (!text) { alert('No transcript to download.'); return; }
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${lastUploadedFilename || 'transcript'}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(url);
+      a.remove();
+    }
+
+    downloadBtn.addEventListener('click', downloadTranscriptAsTxt);
+
+    async function copyTranscriptToClipboard() {
+      const text = transcriptionEl.textContent.trim();
+      if (!text) { alert('No transcript to copy.'); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          textarea.remove();
+        }
+        const originalLabel = copyBtn.textContent;
+        copyBtn.textContent = 'Copied';
+        copyBtn.classList.add('success');
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+          copyBtn.classList.remove('success');
+          copyBtn.textContent = originalLabel;
+        }, 1400);
+      } catch (e) {
+        alert('Copy failed. You can select and copy manually.');
+      }
+    }
+
+    copyBtn.addEventListener('click', copyTranscriptToClipboard);
+  </script>
+</body>
+</html>
